@@ -1,30 +1,26 @@
-#!/usr/bin/env python3
-"""The Houseplant's Complaint, One Line - make.fun entry.
+"""The Houseplant's Complaint, One Line.
 
-Writes the houseplant's one-line text message to entry.txt in
-MAKEFUN_OUTPUT_DIR (default /output).
+Writes the plant's single text message to entry.txt in MAKEFUN_OUTPUT_DIR.
+The text is fixed: a deadpan tally of a week of neglect, ending in one word.
 """
-import os
 
-TEXT = (
-    "Seven days dry. I've dropped two leaves; you've refilled your bottle "
-    "34 times and called yourself a plant person. Liar."
-)
+import os
+from pathlib import Path
+
+TEXT = "Seven days dry. I've dropped two leaves; you've refilled your bottle 34 times and called yourself a plant person. Liar."
 
 
 def main() -> None:
-    # Gate: UTF-8 text, 1-140 characters, not only whitespace, one line.
-    assert 1 <= len(TEXT) <= 140, f"character count out of gate: {len(TEXT)}"
-    assert TEXT.strip(), "entry must not be only whitespace"
+    # In-program gate: 1-140 characters and at most 20 words.
+    assert 1 <= len(TEXT) <= 140, f"char count {len(TEXT)} outside 1-140"
+    assert len(TEXT.split()) <= 20, f"word count {len(TEXT.split())} exceeds 20"
+    assert TEXT.strip(), "text must not be only whitespace"
     assert "\n" not in TEXT, "entry must be a single line"
-    # Judge brief: the text message is at most 20 words.
-    assert len(TEXT.split()) <= 20, f"word count over brief: {len(TEXT.split())}"
 
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(TEXT)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "entry.txt"
+    path.write_text(TEXT, encoding="utf-8")
     os.chmod(path, 0o644)
 
 
